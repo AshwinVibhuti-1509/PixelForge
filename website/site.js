@@ -195,3 +195,84 @@ if ($('#split')) {
   };
   motion.addEventListener('change',()=>{ if (motion.matches) stop() });
 }
+
+// PF-DIST-M02 download states. State A (pending) is the static default.
+// State B is supplied only by the local verification fixture or by an
+// explicitly approved post-publication download-config.js.
+function initDownloadState() {
+  const card = $('#download-card');
+  if (!card) return;
+  const hero = $('#hero-download');
+  const pendingButton = $('#download-button');
+  const activeLink = $('#download-link');
+  const stateLabel = $('#download-state');
+  const statusText = $('#preview-state-text');
+  const status = $('#preview-state');
+  const intro = $('#download-intro');
+  const availability = $('#availability');
+  const links = {
+    release: $('#release-notes-link'),
+    source: $('#source-link'),
+    license: $('#license-link')
+  };
+  const pendingHrefs = {
+    release: links.release?.getAttribute('href'),
+    source: links.source?.getAttribute('href'),
+    license: links.license?.getAttribute('href')
+  };
+  const pendingIntro = intro?.textContent;
+  const isOwnedHttpsUrl = (value, download = false) => {
+    if (typeof value !== 'string') return false;
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.username || url.password) return false;
+      const base = '/AshwinVibhuti-1509/PixelForge/';
+      if (!url.pathname.startsWith(base)) return false;
+      return !download || url.pathname.startsWith(base + 'releases/download/');
+    } catch (_) {
+      return false;
+    }
+  };
+  const config = window.PIXELFORGE_DOWNLOAD_STATE;
+  const available = config && config.state === 'available' && isOwnedHttpsUrl(config.url, true);
+  if (!available) {
+    card.dataset.downloadState = 'pending';
+    pendingButton.hidden = false;
+    pendingButton.disabled = true;
+    activeLink.hidden = true;
+    activeLink.setAttribute('href', '#');
+    hero?.setAttribute('href', '#download');
+    if (statusText) statusText.textContent = 'Preview · Not yet available';
+    status?.classList.remove('available');
+    if (stateLabel) stateLabel.textContent = 'Development preview · Unsigned · Deployment candidate';
+    if (intro && pendingIntro) intro.textContent = pendingIntro;
+    if (availability) availability.textContent = 'Download unavailable until release. Pending owner approval and public release verification.';
+    for (const key of Object.keys(links)) {
+      if (links[key] && pendingHrefs[key]) links[key].setAttribute('href', pendingHrefs[key]);
+    }
+    return;
+  }
+  const assetName = 'PixelForge-Studio-0.4.3-dev-Windows-x64.zip';
+  card.dataset.downloadState = 'available';
+  pendingButton.hidden = true;
+  pendingButton.disabled = true;
+  activeLink.hidden = false;
+  activeLink.setAttribute('href', config.url);
+  activeLink.setAttribute('download', assetName);
+  activeLink.setAttribute('rel', 'noopener');
+  hero?.setAttribute('href', config.url);
+  if (statusText) statusText.textContent = 'Development preview · Available on GitHub';
+  status?.classList.add('available');
+  if (stateLabel) stateLabel.textContent = 'Development preview · Unsigned · Public pre-release';
+  if (intro) intro.textContent = 'The unsigned Windows x64 development preview is available from the verified GitHub pre-release. Compare the ZIP with SHA-256 before extracting, use short paths, and keep the DLLs and plugin folders together.';
+  if (availability) availability.textContent = 'Unsigned development preview · Verify SHA-256 after download.';
+  const refs = {
+    release: config.releaseNotesUrl,
+    source: config.sourceUrl,
+    license: config.licenseUrl
+  };
+  for (const key of Object.keys(links)) {
+    if (links[key] && isOwnedHttpsUrl(refs[key])) links[key].setAttribute('href', refs[key]);
+  }
+}
+initDownloadState();

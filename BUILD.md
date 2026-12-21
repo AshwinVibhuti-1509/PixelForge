@@ -15,7 +15,7 @@ ctest --test-dir build-studio --output-on-failure --no-tests=error
 
 ## Windows UCRT64
 
-Use MSYS2 UCRT64 GCC and Qt 6 from the same prefix. The reviewed run used GCC 16.1, Qt 6.11.1 and Python 3.14 with the CMake and Ninja tools from Visual Studio Build Tools. Run PowerShell with cmake, ctest and ninja on PATH. Adjust the prefix if needed. The short temporary directory below is important for the Unicode filename test. Choose an existing writable short directory or create one before running.
+Use MSYS2 UCRT64 GCC and Qt 6 from the same prefix. The reviewed run used GCC 16.1, Qt 6.11.1 and Python 3.13 with CMake 3.31.6 and Ninja 1.12.1 from Visual Studio Build Tools. Run PowerShell with cmake, ctest and ninja on PATH. Adjust the prefix if needed. The short temporary directory below is important for the Unicode filename test. Choose an existing writable short directory or create one before running.
 
 ~~~powershell
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
@@ -27,7 +27,7 @@ ctest --test-dir build-win --output-on-failure --no-tests=error
 .\build-win\gui\pixelforge_gui.exe samples\comparison\original.png
 ~~~
 
-Use the Qt platform plugins and libraries from that same installation. Offscreen tests and a manual GUI launch are different steps. Windows visual approval and portable deployment remain open.
+Use the Qt platform plugins and libraries from that same installation. Offscreen tests and a manual GUI launch are different steps. Windows visual approval and clean-machine deployment verification remain open.
 
 ## CLI only
 

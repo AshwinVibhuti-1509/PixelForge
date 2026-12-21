@@ -9,6 +9,7 @@
 <link rel="icon" href="media/mark.svg">
 <link rel="stylesheet" href="media/inter.css">
 <link rel="stylesheet" href="style.css">
+<script src="download-config.js" defer></script>
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -23,7 +24,7 @@
 <a href="#lab">Forge Lab</a>
 <a href="#engineering">Engineering</a>
 <a href="guide.html">Docs</a>
-<a class="repo" href="guide.html#repository" data-github-url="https://github.com/AshwinVibhuti-1509/PixelForge" title="Read the local repository guide. Public GitHub access is unverified."><svg viewBox="0 0 24 24"><path d="M6 4v11m12-4v4c0 4-4 4-8 4H9m0 0 3-3m-3 3 3 3M6 4h6m-3-3 3 3-3 3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="8" r="3"/></svg>Repository <svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<a class="repo" href="https://github.com/AshwinVibhuti-1509/PixelForge"><svg viewBox="0 0 24 24"><path d="M6 4v11m12-4v4c0 4-4 4-8 4H9m0 0 3-3m-3 3 3 3M6 4h6m-3-3 3 3-3 3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="8" r="3"/></svg>Repository <svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
 </nav>
 </div>
 </header>
@@ -35,10 +36,11 @@
 <h1 id="tagline">Precision in<br>every <em>pixel.</em></h1>
 <p class="lead">Native image processing. Local by design.</p>
 <div class="actions">
-<a class="btn gold" href="#workspaces">Explore workspaces <svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+<a class="btn gold" id="hero-download" href="#download" aria-describedby="preview-state">Download for Windows <svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
 <button class="btn" id="demo"><svg viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z"/></svg>Watch demo</button>
 </div>
-<p class="status"><span></span> Development candidate <b>v0.4.3-dev</b></p>
+<p class="status" id="preview-state"><span></span> <span id="preview-state-text">Preview · Not yet available</span> <b>v0.4.3-dev</b></p>
+<p class="hero-links"><a href="#workspaces">Explore Workspaces</a><a href="https://github.com/AshwinVibhuti-1509/PixelForge">View on GitHub</a><a href="guide.html#build">Build from Source</a><a href="guide.html#user">Documentation</a></p>
 </div>
 <figure class="product">
 <div class="frame">
@@ -141,6 +143,43 @@
 </div>
 </div>
 </section>
+<section class="band distribution" id="download" aria-labelledby="downloads-title">
+<div class="wrap dist-grid">
+<div class="dist-info">
+<p class="eyebrow"><i></i>Desktop preview · 0.4.3-dev</p>
+<h2 id="downloads-title">PixelForge for <em>Windows</em></h2>
+<p id="download-intro">The unsigned Windows x64 development preview is a deployment candidate. Fresh isolated-process checks passed on the Windows 11 build PC, but a separate clean-PC test and owner redistribution approval are still pending. Downloads remain disabled until a verified public pre-release exists.</p>
+<div class="actions"><a class="btn" href="https://github.com/AshwinVibhuti-1509/PixelForge/releases">View GitHub releases <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a class="textlink" href="guide.html#user">Documentation →</a></div>
+<p class="linux"><strong>Linux</strong> · Source only</p>
+<a class="textlink" href="guide.html#build">Build from source →</a>
+</div>
+<div class="dist-file" id="download-card" data-download-state="pending">
+<div class="dist-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 4 11 2.8V11H2zm11-1.5L22 1v10h-9zM2 13h9v8.2L2 20zm11 0h9v10l-9-1.5z"/></svg>
+<h3>Windows x64</h3></div>
+<p class="dist-meta">ZIP · 30.7 MiB · 32,198,071 bytes</p>
+<p class="dist-version">Version <b>0.4.3-dev</b> · Desktop preview</p>
+<p class="dist-state" id="download-state">Development preview · Unsigned · Deployment candidate</p>
+<button class="btn" id="download-button" type="button" disabled aria-describedby="availability">Download for Windows</button>
+<a class="btn gold" id="download-link" href="#" download="PixelForge-Studio-0.4.3-dev-Windows-x64.zip" rel="noopener" hidden>Download for Windows <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+<p id="availability">Download unavailable until release. Pending owner approval and public release verification.</p>
+<div class="dist-links" aria-label="Release and licensing references">
+<a id="release-notes-link" href="https://github.com/AshwinVibhuti-1509/PixelForge/releases">Release notes</a>
+<a id="source-link" href="guide.html#build">Corresponding source</a>
+<a id="license-link" href="guide.html#credits">Licensing &amp; notices</a>
+</div>
+<details><summary>Verify SHA-256</summary>
+<p>After downloading, run <code>Get-FileHash .\PixelForge-Studio-0.4.3-dev-Windows-x64.zip -Algorithm SHA256</code> in PowerShell and compare all 64 characters with the published checksum.</p>
+<code id="digest">4f097dae7a42a9faeebe652955a6b928be9fade8de037d226d7156dd3ff77eaa</code></details>
+<div class="dist-extract">
+<h4>Extract &amp; launch</h4>
+<ol class="download-steps">
+<li>Download the ZIP and compare its SHA-256 with the digest above.</li>
+<li>Extract all contents to a short writable folder. Keep every DLL and plugin folder beside <code>pixelforge_gui.exe</code>.</li>
+<li>Open <code>PixelForge/START-HERE.txt</code>, leave Windows protections enabled, and launch <code>pixelforge_gui.exe</code>. Use short input, output and temporary paths.</li>
+</ol>
+</div>
+</div></div></section>
 <section class="band getting" id="build"><div class="wrap">
 <div><p class="eyebrow"><i></i>Source builds</p><h2>Build PixelForge</h2>
 <p>Use GCC, CMake and Ninja with Qt 6 Widgets on Linux or Windows UCRT64. The CLI builds without Qt. Bundled stb headers handle PNG and JPEG.</p></div>

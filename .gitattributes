@@ -1,0 +1,9 @@
+# Keep accepted build inputs and fixtures byte-identical across Git clients.
+/src/** -text
+/gui/** -text
+/third_party/** -text
+/benchmarks/** -text
+/tests/** -text
+/samples/** -text
+/CMakeLists.txt -text
+/run.cmd -text
