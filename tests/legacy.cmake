@@ -1,0 +1,12 @@
+# The original test writes into samples/. Give each invocation its own fixtures.
+string(RANDOM run)
+set(sandbox "${CMAKE_CURRENT_BINARY_DIR}/legacy-${run}")
+file(MAKE_DIRECTORY "${sandbox}/samples")
+foreach(f test_card.ppm before_invert_brightness.png invalid_max.ppm invalid_rgb.ppm not-an-image.png)
+  file(COPY "${SAMPLES}/${f}" DESTINATION "${sandbox}/samples")
+endforeach()
+execute_process(COMMAND "${APP}" WORKING_DIRECTORY "${sandbox}" RESULT_VARIABLE result)
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR "Legacy checks failed in ${sandbox}")
+endif()
+file(REMOVE_RECURSE "${sandbox}")

@@ -1,0 +1,3 @@
+# Security and privacy
+
+PixelForge is local-first and does not require network services. Treat images and recipe files as untrusted input. Recipe files contain only bounded tokens from the existing allowlist and do not execute code. The codecs have size limits but do not guarantee process survival under arbitrary malformed input or allocation failure. Do not process untrusted files in a sensitive environment. Report reproducible concerns privately to the project owner with a synthetic fixture, version, platform and exact steps; redact paths and personal content. No public vulnerability-reporting channel has been authorized. No stable security-support promise is made for the development candidate.

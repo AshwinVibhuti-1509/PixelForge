@@ -1,0 +1,62 @@
+# Build executables
+*.exe
+*.out
+*.a
+*.o
+*.obj
+
+# Build directories
+build/
+build-*/
+.pixelforge-tmp-*/
+__pycache__/
+bin/
+out/
+
+# Editor and temporary files
+.vscode/
+.vs/
+*.tmp
+*.log
+
+# Local exports and temporary image inputs. Tracked sample fixtures are intentional.
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][pP][mM]
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.pdb
+*.dll
+*.zip
+*.bundle
+private/
+credentials/
+credentials.json
+secrets.json
+id_rsa
+id_ed25519
+
+# Deliberate visual evidence and versioned regression fixtures.
+!docs/studio/*.png
+!tests/fixtures/**/*.png
+!tests/fixtures/**/*.jpg
+!tests/fixtures/**/*.jpeg
+!tests/fixtures/**/*.ppm
+
+# Tracked native test inputs, brand source and website comparison examples
+!samples/test_card.png
+!samples/test_card.jpg
+!samples/test_card.ppm
+!samples/invalid_max.ppm
+!samples/invalid_rgb.ppm
+!samples/before_invert_brightness.png
+!samples/not-an-image.png
+!samples/comparison/*.png
+!gui/assets/B1-colour-256.png
+!website/media/*.png
+/temp/

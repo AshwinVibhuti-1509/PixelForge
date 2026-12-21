@@ -1,0 +1,3 @@
+# Contributing (pre-publication)
+
+Maintain C++17 and optional Qt Widgets. Add focused tests before changing filter arithmetic, transaction boundaries or output publication. Preserve existing full-image references and test failures. Use local feature branches and review `git diff --check`, Release/Debug tests, sanitizers and GUI tests when available. Never overwrite source images or remove existing destinations to make tests pass. Test using synthetic or appropriately licensed data; do not include personal image paths, credentials, or generated binaries. All changes require owner and independent review before publication. First-party licence and contribution permissions remain unresolved.

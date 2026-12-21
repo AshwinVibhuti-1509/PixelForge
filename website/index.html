@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121417">
+<meta name="description" content="PixelForge Studio — The Forge Edition. Edit local images, build repeatable recipes and trace the mathematics of a single pixel in a native C++17 and Qt desktop editor.">
+<title>PixelForge Studio — The Forge Edition</title>
+<link rel="icon" href="media/mark.svg">
+<link rel="stylesheet" href="media/inter.css">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="wrap bar">
+<a class="brand" href="#overview"><img src="media/mark.svg" width="38" height="38" alt="">PixelForge Studio</a>
+<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation" class="iconbtn"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button>
+<nav id="nav" aria-label="Main">
+<a href="#overview" aria-current="location">Overview</a>
+<a href="#workspaces">Workspaces</a>
+<a href="#lab">Forge Lab</a>
+<a href="#engineering">Engineering</a>
+<a href="guide.html">Docs</a>
+<a class="repo" href="guide.html#repository" data-github-url="https://github.com/AshwinVibhuti-1509/PixelForge" title="Read the local repository guide. Public GitHub access is unverified."><svg viewBox="0 0 24 24"><path d="M6 4v11m12-4v4c0 4-4 4-8 4H9m0 0 3-3m-3 3 3 3M6 4h6m-3-3 3 3-3 3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="8" r="3"/></svg>Repository <svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+</nav>
+</div>
+</header>
+<main id="main">
+<section class="hero" id="overview" aria-labelledby="tagline">
+<div class="wrap intro">
+<div class="copy">
+<p class="eyebrow"><i class="slashes"></i>The Forge Edition</p>
+<h1 id="tagline">Precision in<br>every <em>pixel.</em></h1>
+<p class="lead">Native image processing. Local by design.</p>
+<div class="actions">
+<a class="btn gold" href="#workspaces">Explore workspaces <svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+<button class="btn" id="demo"><svg viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z"/></svg>Watch demo</button>
+</div>
+<p class="status"><span></span> Development candidate <b>v0.4.3-dev</b></p>
+</div>
+<figure class="product">
+<div class="frame">
+<i></i><i></i><i></i><i></i>
+<button class="shot" aria-label="Expand Image Studio screenshot"><img src="media/adjust-1280.webp" width="1280" height="720" alt="PixelForge Studio — The Forge Edition. A brightness preview splits the golden sun and blue ridgelines in Image Studio." fetchpriority="high"></button>
+</div>
+<figcaption><span>Image Studio</span><span class="separator">/</span> Brightness preview
+<button class="enlarge" aria-label="View full-size screenshot"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></figcaption>
+</figure>
+</div>
+</section>
+<section class="band compare" id="compare" aria-labelledby="compare-title">
+<div class="wrap">
+<div class="section-head"><div>
+<p class="eyebrow"><i></i>Native output</p>
+<h2 id="compare-title">Before &amp; after</h2>
+</div>
+<div class="switch" role="group" aria-label="Processing example">
+<button aria-pressed="true" data-effect="vintage">Vintage</button><button aria-pressed="false" data-effect="pixelated">Pixelate</button>
+</div></div>
+<div class="split" id="split">
+<img id="after" width="360" height="240" src="media/vintage.png" alt="Native Vintage output, with the ridgelines rendered in sepia">
+<div id="original"><img width="360" height="240" src="media/original.png" alt="Original landscape with blue sky, golden sun and teal hills"></div>
+<span class="flag">Before</span><span class="flag right">After</span>
+<span class="grip"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg></span>
+<input type="range" aria-label="Original image visible" aria-describedby="hint" min="0" max="100" value="52">
+</div>
+<div class="under"><p id="hint">Drag the divider or use the arrow keys. These native results are shown in a responsive crop.</p>
+<p id="recipe" aria-live="polite">sepia → contrast=90 → brightness=8</p></div>
+</div>
+</section>
+<section class="band" id="workspaces" aria-labelledby="spaces-title">
+<div class="wrap">
+<p class="eyebrow"><i></i>Studio tour</p>
+<h2 id="spaces-title">Five workspaces</h2>
+<div class="tour">
+<div class="chooser" role="group" aria-label="Choose a workspace">
+<button aria-pressed="true" data-screen="adjust-1280"><span>01</span>Image Studio</button>
+<p>Adjust colour and detail, crop or rotate, then compare a preview with the original. Apply commits one revision. Undo takes you back one step.</p>
+<button aria-pressed="false" data-screen="batch"><span>02</span>Batch Studio</button>
+<p hidden>Queue files or import a folder. Pick a recipe and a separate output folder. Cancel stops remaining files after the active item finishes.</p>
+<button aria-pressed="false" data-screen="recipe"><span>03</span>Forge Recipes</button>
+<p hidden>Order filters, set their parameters and disable individual steps. Save the sequence to a new .pfr file for your next image or batch.</p>
+<button aria-pressed="false" data-screen="document"><span>04</span>Document Studio</button>
+<p hidden>Bring out faint ink in a scan. Adjust brightness and contrast, sharpen the text and tune the threshold before applying the sequence.</p>
+<button aria-pressed="false" data-screen="laboratory"><span>05</span>Forge Lab</button>
+<p hidden>Pick a coordinate, separate its colour channels and follow the arithmetic of a sharpening or edge kernel through the surrounding pixels.</p>
+</div>
+<figure class="stage">
+<button class="shot" aria-label="Expand workspace screenshot"><img loading="lazy" id="workspace" src="media/adjust-1280.webp" alt="Image Studio with a split brightness preview"></button>
+<figcaption><span id="screen-name" aria-live="polite">Image Studio</span><button id="inspector">View Pixel Inspector ↗</button></figcaption></figure>
+</div>
+</div>
+</section>
+<section id="lab" class="lab band" aria-labelledby="lab-title">
+<div class="wrap">
+<div class="labintro"><div><p class="eyebrow"><i></i>Forge Lab</p>
+<h2 id="lab-title">Inside one pixel</h2></div>
+<p>At the top of the sun, a single row separates sky from light. Follow each RGB channel through the native 3 × 3 calculation.</p></div>
+<div class="labgrid">
+<div class="lab-picture"><button class="shot" aria-label="Expand Forge Lab screenshot"><img src="media/laboratory.webp" width="790" height="650" loading="lazy" alt="Forge Lab showing red, green and blue planes, the neighbourhood and edge kernel at pixel 269, 44"></button></div>
+<div class="math">
+<div class="switch" role="group" aria-label="Spatial operator"><button data-op="edges" aria-pressed="true">Edge detection</button><button data-op="sharpen" aria-pressed="false">Sharpen</button></div>
+<div class="trace"><div><p>Sample · <span id="channel-name">Red</span></p><div class="matrix" id="neighbours" role="img" aria-label="Red neighbourhood"></div></div>
+<span aria-hidden="true">×</span>
+<div><p>Kernel</p><div class="matrix" id="kernel" role="img" aria-label="Edge kernel"></div></div>
+</div>
+<div class="channels" role="group" aria-label="Sample channel">
+<button data-channel="0" aria-pressed="true">R 84</button>
+<button data-channel="1" aria-pressed="false">G 119</button>
+<button data-channel="2" aria-pressed="false">B 145</button>
+</div>
+<div aria-live="polite" class="result"><code id="sum"></code><p id="explain"></p><strong id="rgb"></strong></div>
+</div>
+</div>
+<p class="note">Native trace from the original landscape at (269, 44), measured from the top left starting at zero. The browser switches between recorded values. <a href="guide.html#learning">Read the walkthrough →</a></p>
+</div>
+</section>
+<section class="band" id="engineering" aria-labelledby="engineering-title">
+<div class="wrap">
+<p class="eyebrow"><i></i>Engineering</p>
+<h2 id="engineering-title">One native engine</h2>
+<p class="description">The Qt desktop and command line share a C++17 core. FilterPipeline owns each filter through a C++ smart pointer and calls its virtual apply method in order.</p>
+<div class="flow" role="group" aria-label="Native editing and batch execution paths">
+<div><b>Qt 6 Widgets</b><p>Studio sends jobs to a serial Editor worker. Batch Studio runs a separate queue worker.</p></div>
+<div><b>RecipeDocument</b><p>Validates ordered steps and compiles enabled operations into a FilterPipeline.</p></div>
+<div class="branches"><div><b>EditingSession</b><p>Prepare the next revision, then commit.</p></div><div><b>BatchQueue</b><p>Process one eligible file at a time.</p></div></div>
+<div><b>Output</b><p>Write a staged file, check it and publish under a new name. Existing files stay intact.</p></div>
+</div>
+<a href="guide.html#architecture" class="textlink">Explore the architecture →</a>
+<div class="proof" id="verification">
+<h3>Engineering verification</h3>
+<div class="metrics">
+<div><strong>12</strong>native CTest suites</div><div><strong>15</strong>desktop CTest suites</div>
+<div><strong>214</strong>image comparisons</div><div><strong>2,165</strong>targeted and transaction assertions</div>
+</div>
+<p>An independent GCC 14.2 Release run verified the native suites and numerical results. Reviewed desktop evidence covers 30 distinct Qt methods, including one displayed workflow. The 15 desktop suites include the 12 native suites.</p>
+<p>Linux testing included 30 memory cycles per configuration, 25 lifecycle cycles per build and a 24-megapixel Release workload. Windows verification used short paths and skipped restricted filesystem fixtures.</p>
+<a class="textlink" href="guide.html#verification">Read results and limitations →</a>
+</div>
+</div>
+</section>
+<section class="band getting" id="build"><div class="wrap">
+<div><p class="eyebrow"><i></i>Source builds</p><h2>Build PixelForge</h2>
+<p>Use GCC, CMake and Ninja with Qt 6 Widgets on Linux or Windows UCRT64. The CLI builds without Qt. Bundled stb headers handle PNG and JPEG.</p></div>
+<div class="actions"><a class="btn gold" href="guide.html#build">Build instructions →</a><a class="btn" href="guide.html#user">User guide</a></div>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#overview"><img src="media/mark.svg" alt="" width="30" height="30">PixelForge Studio</a><span>Desktop 0.4.3-dev · CLI 0.4.2-dev</span><a href="guide.html#limitations">Limitations</a><a href="guide.html#credits">Credits</a><a href="#overview">Back to top ↑</a></div></footer>
+<dialog aria-labelledby="viewer-title" id="viewer"><div class="viewer-bar"><strong id="viewer-title">Studio preview</strong><button id="zoom" aria-label="Toggle actual image size" aria-pressed="false">1:1</button><button class="iconbtn" id="close" aria-label="Close viewer" autofocus>×</button></div>
+<div id="view-body"><img id="view-img" alt=""></div>
+<div id="playback" hidden><button id="prev" aria-label="Previous frame">←</button><button id="play">Play</button><button id="next" aria-label="Next frame">→</button><span id="caption"></span></div>
+<p id="viewer-note"></p></dialog>
+</body></html>

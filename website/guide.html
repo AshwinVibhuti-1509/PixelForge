@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121417">
+<meta name="description" content="PixelForge Studio — The Forge Edition. Edit local images, build repeatable recipes and trace the mathematics of a single pixel in a native C++17 and Qt desktop editor.">
+<title>Documentation · PixelForge Studio</title>
+<link rel="icon" href="media/mark.svg">
+<link rel="stylesheet" href="media/inter.css">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="wrap bar">
+<a class="brand" href="index.html"><img src="media/mark.svg" width="38" height="38" alt="">PixelForge Studio</a>
+<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation" class="iconbtn"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button>
+<nav id="nav" aria-label="Main"><a href="index.html">Overview</a><a href="index.html#workspaces">Workspaces</a><a href="index.html#lab">Forge Lab</a><a href="index.html#engineering">Engineering</a><a href="guide.html" aria-current="page">Docs</a></nav>
+</div>
+</header>
+<main id="main" class="wrap docs"><aside aria-label="Documentation contents"><p class="eyebrow">Documentation</p><a href="#repository">Repository README</a><a href="#build">Build instructions</a><a href="#user">User guide</a><a href="#cli">Recipes and CLI</a><a href="#architecture">Architecture</a><a href="#learning">Forge Lab example</a><a href="#filters">Filter mathematics</a><a href="#pixels">Learning guide</a><a href="#exercises">Exercises</a><a href="#verification">Verification</a><a href="#limitations">Limitations</a><a href="#credits">Third-party notices</a></aside><div class="manual"><article id="repository"><p class="eyebrow"><i></i>README.md</p><h1>PixelForge Studio — The Forge Edition</h1>
+<p><strong>Precision in every pixel.</strong> Native image processing. Local by design.</p>
+<p>PixelForge Studio is a C++17 image editor built with Qt 6 Widgets. Adjust one photograph, apply a recipe to a folder or trace the exact arithmetic behind an edge. Files stay on your machine.</p>
+<p><strong>Development candidate</strong> · Desktop 0.4.3-dev · CLI 0.4.2-dev</p>
+<p><img src="media/adjust-1280.webp" alt="Image Studio comparing a brightness change across the bundled landscape"></p>
+<p><a href="#build">Build instructions</a> · <a href="#user">User guide</a> · <a href="#architecture">Architecture</a> · <a href="#pixels">Learning guide</a> · <a href="#verification">Verification</a> · <a href="#limitations">Limitations</a></p>
+<h2>Open the showcase</h2>
+<p>Open <a href="index.html">the local website</a> in a browser. Its comparison, recording and Lab diagrams display results from the native application. The static site needs no build, API key or account. A hosted URL is pending publication approval.</p>
+<h2>Five workspaces</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Repository README table"><table>
+<thead>
+<tr>
+<th>Workspace</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Image Studio</td>
+<td>Open the included landscape, adjust brightness and move the comparison divider. Apply or cancel the preview.</td>
+</tr>
+<tr>
+<td>Batch Studio</td>
+<td>Queue files and export a recipe to a separate folder. Completed files survive cancellation.</td>
+</tr>
+<tr>
+<td>Forge Recipes</td>
+<td>Reorder and disable steps, then save a reusable .pfr document.</td>
+</tr>
+<tr>
+<td>Document Studio</td>
+<td>Adjust contrast and threshold to separate ink from paper.</td>
+</tr>
+<tr>
+<td>Forge Lab</td>
+<td>Inspect (269, 44) in the landscape and trace a convolution one RGB channel at a time.</td>
+</tr>
+</tbody></table></div>
+<h2>Get started</h2>
+<p>With GCC, Qt 6 Widgets and Test, Python 3, CMake and Ninja available, run these commands from the source root on Linux. The <a href="#build">build guide</a> includes the Windows UCRT64 configuration and a Qt-free CLI build.</p>
+<pre tabindex="0"><code class="language-sh">cmake -S . -B build-studio -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DPIXELFORGE_BUILD_GUI=ON
+cmake --build build-studio --parallel 2
+ctest --test-dir build-studio --output-on-failure
+./build-studio/gui/pixelforge_gui samples/comparison/original.png
+</code></pre>
+<h2>How an edit reaches disk</h2>
+<p>The native library in <code>src/</code> owns pixel storage and processing. Qt widgets in <code>gui/</code> present frames from a serial editor worker. RecipeDocument compiles ordered steps into FilterPipeline. EditingSession prepares a revision before committing it. BatchQueue runs serially on a separate worker. Staged publication protects existing destinations. See the <a href="#architecture">architecture</a> and <a href="#cli">CLI examples</a>.</p>
+<h2>Verification and scope</h2>
+<p>Independent native Release execution passed 12 CTest suites, 214 image comparisons and 2,165 transaction and targeted assertions. Reviewed desktop evidence covers 15 suites including the native 12, and 30 distinct Qt methods. It includes Linux sanitizer runs, Windows short-path checks, a 24 MP Release workflow and bounded endurance runs. See the <a href="#verification">engineering summary</a>.</p>
+<p>Windows path and link restrictions, codec allocation limits, real displays and screen readers remain <a href="#limitations">documented limitations</a>. No installer or portable distribution is offered. The first-party licence and branding await owner approval. See <a href="#credits">third-party notices</a>.</p>
+<h2>Learn from the code</h2>
+<p>Start with the <a href="#pixels">pixel walkthrough</a>, follow the <a href="#exercises">curriculum</a>, study the <a href="#learning">kernel example</a> or check the <a href="#filters">filter mathematics</a>. The regression suite is in <code>tests/</code>. The three landscape examples can be reproduced with <code>samples/make_comparison.py</code>.</p>
+</article><article id="build"><p class="eyebrow"><i></i>BUILD.md</p><h2>Build from source</h2>
+<p>Use a short local source folder with a C++17 compiler, CMake, Ninja and Python 3. Studio additionally requires a matching 64-bit Qt 6.2 or newer development kit with Widgets and Test. Each toolchain needs its own empty build directory. Run the following from the repository root.</p>
+<h3>Ubuntu 24.04</h3>
+<p>The verified toolchain used GCC 13.3, Ninja 1.11.1, CMake 3.28.3 and Qt 6.4.2. The corresponding distribution packages are g++, cmake, ninja-build, python3, qt6-base-dev, qt6-base-dev-tools, qt6-qpa-plugins and fonts-dejavu-core. Xvfb and xauth were used for separate display checks. Use a graphical desktop session to launch Studio.</p>
+<pre tabindex="0"><code class="language-sh">cmake -S . -B build-studio -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DPIXELFORGE_BUILD_GUI=ON -DBUILD_TESTING=ON
+cmake --build build-studio --parallel 2
+ctest --test-dir build-studio --output-on-failure --no-tests=error
+./build-studio/gui/pixelforge_gui samples/comparison/original.png
+</code></pre>
+<h3>Windows UCRT64</h3>
+<p>Use MSYS2 UCRT64 GCC and Qt 6 from the same prefix. The reviewed run used GCC 16.1, Qt 6.11.1 and Python 3.14 with the CMake and Ninja tools from Visual Studio Build Tools. Run PowerShell with cmake, ctest and ninja on PATH. Adjust the prefix if needed. The short temporary directory below is important for the Unicode filename test. Choose an existing writable short directory or create one before running.</p>
+<pre tabindex="0"><code class="language-powershell">$env:Path = &quot;C:\msys64\ucrt64\bin;$env:Path&quot;
+$env:TEMP = (New-Item -ItemType Directory -Force -Path &quot;.\temp&quot;).FullName
+$env:TMP = $env:TEMP
+cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe -DCMAKE_PREFIX_PATH=C:/msys64/ucrt64 -DPython3_EXECUTABLE=C:/msys64/ucrt64/bin/python.exe -DPIXELFORGE_BUILD_GUI=ON -DBUILD_TESTING=ON
+cmake --build build-win --parallel 2
+ctest --test-dir build-win --output-on-failure --no-tests=error
+.\build-win\gui\pixelforge_gui.exe samples\comparison\original.png
+</code></pre>
+<p>Use the Qt platform plugins and libraries from that same installation. Offscreen tests and a manual GUI launch are different steps. Windows visual approval and portable deployment remain open.</p>
+<h3>CLI only</h3>
+<p>With the compiler and build tools on PATH, omit Qt by using the following configuration. On Windows use the UCRT64 environment above and append .exe to the command-line program.</p>
+<pre tabindex="0"><code class="language-sh">cmake -S . -B build-cli -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DPIXELFORGE_BUILD_GUI=OFF -DBUILD_TESTING=ON
+cmake --build build-cli --parallel 2
+ctest --test-dir build-cli --output-on-failure --no-tests=error
+./build-cli/pixelforge --version
+./build-cli/pixelforge edit samples/comparison/original.png new-vintage.png vintage
+</code></pre>
+<p>Choose a new output filename on every run. The CLI reports 0.4.2-dev. The desktop target reports 0.4.3-dev. The <a href="#verification">verification summary</a> records the tested scope.</p>
+</article><article id="user"><p class="eyebrow"><i></i>docs/STUDIO_GUIDE.md</p><h2>Using PixelForge Studio</h2>
+<ol>
+<li>Choose <strong>Open image</strong> or drop one local PNG, JPEG or P3 PPM onto the window. The left pane holds the original. The right pane starts with the same pixels.</li>
+<li>Choose an operation under <strong>Adjust</strong>. Change a value to preview it. <strong>Apply</strong> commits one edit. <strong>Cancel preview</strong> returns the right pane to the last committed image. <strong>Apply preset</strong> commits one of the four existing recipes. A preset can add several entries to history and consumes one undo step.</li>
+<li>Drag in the canvas to pan both panes. The mouse wheel and toolbar zoom both panes together. <strong>Fit to window</strong> restores the centered view. Drag the vertical divider to give the canvas or inspector more room.</li>
+<li>Under <strong>Inspect</strong>, check the RGB histogram, original and current dimensions, pixel count, filename extension, last measured operation time and committed filter history. A pending preview leaves these measurements on the committed revision.</li>
+<li><strong>Undo</strong> restores the previous revision once. <strong>Reset</strong> returns to the source image. Undo also restores the saved state associated with that revision.</li>
+<li>Choose <strong>Save as</strong>, select PNG, JPEG or PPM, then choose a new filename matching that format. The status bar shows the successful output location. JPEG encoding is lossy. A failed export preserves your edit and undo step.</li>
+<li>When an edited image has unsaved changes, opening another image, closing the image or exiting offers <strong>Save as</strong>, <strong>Discard</strong> and <strong>Cancel</strong>. If you choose Save as and cancel the file picker, you return to the current session. While an edit or save is running, wait for the status bar before closing.</li>
+</ol>
+<p>The <a href="index.html#workspaces">workspace tour</a> shows the Qt application running on Linux.</p>
+<h3>Geometry</h3>
+<p>Crop uses zero-based left and top coordinates in the <strong>current committed image</strong>, followed by width and height. Adjust the crop size when moving its origin. Resize uses the requested dimensions. Fit preserves the aspect ratio and only reduces images exceeding the bounds. Rotate offers clockwise quarter turns. The dimension fields and validation enforce the engine&#39;s limits.</p>
+<h3>Working with the Forge edition</h3>
+<p>Press Ctrl+1 and choose Colour, Detail, Geometry or Presets. Only the active family and relevant parameters are shown. A change supersedes the prior preview. Apply commits the preview settings. Cancel preview returns to the previous committed frame. Switching to Document or Inspect discards temporary pixels. Ctrl+K opens the Command Centre. Arrow keys move between matches. Enter selects a command.</p>
+<p><strong>Compare.</strong> Alt+1 through Alt+5 select side by side, original only, edited only, vertical or horizontal. Drag a divider or move it with arrow keys on the focused canvas. A narrow header can shorten a label. Horizontal comparison identifies top and bottom. The overlay falls back to side by side after any non-corresponding operation, even when dimensions match. Dragging pans normalized views together. Along each axis the pan limit retains the smallest of 32 pixels, one quarter of the fitted and zoomed span and one quarter of the viewport, subject to raster rounding. Both side-by-side panes constrain the motion. Press F to centre and fit. Draw crop and Pick on image switch to the edited view and use the same transformed rectangle. Escape ends selection.</p>
+<p><strong>Inspect.</strong> Ctrl+2 selects committed pixels. Type X and Y or pick a location. The 3 × 3 grid magnifies the neighbourhood. Copy HEX puts the edited value on the clipboard. The signed difference is edited minus original. Original comparison is unavailable after geometry. Ctrl+L opens <a href="#learning">Forge Lab</a>. Adjust coordinates and choose Study pixel to navigate there directly.</p>
+<p><strong>Document.</strong> Ctrl+3 opens document controls. The preset restores neutral brightness, grayscale, 140% contrast, sharpening and threshold 160. The brightness offset, when nonzero, runs first. Preview renders a temporary recipe. Apply commits one revision. Crop, Rotate and Resize open the shared Geometry controls. Commit those changes separately before adjusting tone. Copy settings transfers the tone steps to Recipes and Batch.</p>
+<p><strong>Recipes.</strong> Ctrl+R opens structured steps. Choose an operation and set the values. Add appends and Update selected replaces. Space toggles the checked step. Alt+Up and Alt+Down reorder. Edit raw token exposes the native syntax. Validate checks enabled and disabled tokens. The image itself determines whether a crop fits. Save new never replaces a recipe. Keep for batch retains the pipeline for this window. A loaded draft replaces the current dialog list.</p>
+<p><strong>Batch.</strong> Ctrl+B opens the queue. Add folder reads regular PNG, JPEG, JPG and PPM files directly in the chosen folder, including mixed-case extensions. It omits links and subfolders and sorts by case-sensitive Qt string order. Adding the same input again creates another job. The 10,000-entry limit is checked before an import is appended. Select a distinct output folder. The same directory is checked on import and again at export. Explicit file selection remains available. Thumbnails cover at most the first 32 entries with limits of 8 MiB per file and 2 million decoded pixels. Progress counts completed entries, including failures and cancellations. Close during export requests cancellation after the active file. Successfully published files remain.</p>
+</article><article id="cli"><p class="eyebrow"><i></i>docs/FORGE_GUIDE.md</p><h2>Forge development guide</h2>
+<p>These commands work with the tested CLI. Run from the source root; choose new output filenames.</p>
+<pre tabindex="0"><code>pixelforge recipe-save custom.pfr vintage sharpen
+pixelforge recipe-edit samples/test_card.ppm result.png docs/examples/vintage-detail.pfr
+pixelforge recipe-batch samples/comparison exports docs/examples/vintage-detail.pfr
+pixelforge queue exports ppm docs/examples/vintage-detail.pfr samples/test_card.ppm samples/test_card.ppm
+pixelforge inspect samples/test_card.ppm 0 0
+pixelforge inspect samples/test_card.ppm 0 0 sharpen
+</code></pre>
+<p>On Windows use the actual executable path, such as <code>./build-cli/pixelforge.exe</code>. <code>queue</code> accepts <code>png</code>, <code>jpg</code>, or <code>ppm</code>. Exit 2 means one or more entries failed or were cancelled; already-published outputs remain. Directory batch keeps its existing PNG behavior. Cancellation is exposed to native clients through <code>processQueue</code>, not the new CLI command; Ctrl+C may terminate the process rather than safely cancel between files. Duplicate inputs are separate jobs; collisions get distinct names. An invalid filesystem destination yields a failed status per attempted entry. The queue processes one image at a time, returns source/destination/error/status for each entry, and never replaces an existing output.</p>
+<p>R2 explicit queue eligibility: before any job can publish, at most 10,000 listed paths are assessed for accessible regular-file status (following symbolic links). A missing, dangling-link, nonregular or inaccessible input at assessment is ineligible for that run, even if its name is created later. Duplicate eligible inputs and existing output-directory inputs remain separate jobs. An initially eligible path is checked again and read live, so an externally removed/nonregular path fails and an externally replaced regular file can be processed. There is no atomic directory or content snapshot; do not mutate source files or change the working directory during a queue. Cancellation observed during assessment or at a file boundary is latched for the rest of the run; no directory is created for pre-cancellation or an entirely ineligible queue. The CLI still returns 2 for any failed/cancelled entry.</p>
+<h3>Recipe format version 1</h3>
+<p>ASCII header <code>PIXELFORGE-RECIPE 1</code>, followed by one step per line: <code>1 token</code> means enabled; <code>0 token</code> means disabled. LF and CRLF accepted, final newline optional; a single leading UTF-8 BOM is accepted on import and omitted on export. Maximum 128 steps, maximum token length 128 bytes; no blank lines, comments, arbitrary scripts or unknown versions. All tokens including disabled ones are validated by <code>makeRecipe</code>; an all-disabled document can be stored but cannot execute. Move lines to reorder; change parameters using existing filter ranges; presets expand when compiled. Crop bounds still depend on actual input at execution. A compiled recipe is one transaction if applied through EditingSession, distinct from committed history. <code>writeRecipeDocument</code> writes to a caller-owned stream. <code>saveRecipeDocument</code> and CLI <code>recipe-save</code> stage, close and publish a new file without replacement. Forge Recipes edits this same format.</p>
+<h3>Exact inspection</h3>
+<p><code>inspect</code> reads native full-resolution pixels, not display samples. <code>sharpen</code> and <code>edges</code> optionally show nine clamped samples, coefficients, integer accumulated channels and clamped outputs. Coordinates start at zero. Results are calculated at runtime. See the <a href="#user">Pixel Inspector guide</a> and <a href="#learning">Lab worked example</a>.</p>
+<h3>Desktop status</h3>
+<p>See the <a href="#limitations">platform and codec limitations</a>.</p>
+</article><article id="architecture"><p class="eyebrow"><i></i>docs/FORGE_ARCHITECTURE.md</p><h2>Architecture and transaction boundaries</h2>
+<pre tabindex="0"><code>CLI / optional Qt Widgets (Studio + Canvas + Editor)
+                |
+       RecipeDocument -&gt; makeRecipe -&gt; FilterPipeline
+                                      | virtual apply(Image&amp;)
+       EditingSession -&gt; candidate revision -&gt; prepare frame -&gt; commit
+                                      |
+                  Image (row-major RGB vector) -&gt; Output (no replace)
+                  PixelAnalysis (borrowed exact image, no full copy)
+                  BatchQueue (one decoded file at a time, independent results)
+</code></pre>
+<p><code>RecipeDocument</code> holds editable data independent of <code>EditingSession::history()</code>. The parser reads bounded lines, and the serializer validates every step before writing. <code>compile()</code> expands presets through the original recipe parser, so the execution order and existing filter algorithms are preserved. No dynamic code execution or new codec is introduced. R1 imports one optional UTF-8 BOM, serializes LF without BOM, and shares the image staging/no-replace publication primitive for recipe files; the stream is closed and checked before publication.</p>
+<p><code>processQueue</code> reuses the directory batch&#39;s collision-safe save helper. It initializes result slots before processing, moves published native paths into slots, and calls the progress observer outside the per-file processing catch. Notification failures cannot change a Published result. R2 performs a bounded initial regular-file metadata assessment with one eligibility bit per entry before any publication; missing paths cannot become eligible when an earlier job writes their name. The scan is sequential, not atomic, and does not pin file identity/content. Eligible paths are rechecked before decode; external changes can affect execution. Observed cancellation is latched during assessment and at file boundaries; one in-flight file can finish. Progress is synchronous on the calling thread. The observer must not retain borrowed entry references; the GUI polls an atomic counter and consumes the report after joining its worker. No full-resolution queue of decoded images exists. Directory creation is lazy and filesystem destination failures stay within the per-entry exception boundary. Invalid arguments (empty queue, unsupported format) still reject the entire request before work.</p>
+<p><code>inspectPixel</code> borrows an exact Image and reads one pixel. <code>traceSpatial</code> visits nine clamped samples, accumulating the four-neighbour Laplacian or sharpen kernel using the shared <code>SpatialOperator.hpp</code> (production reads just five pixels, the trace nine). <code>preservesCoordinates</code> is conservative: known photometric/neighbourhood steps preserve the coordinate grid; unknown and geometry operations do not. This avoids claiming equal dimensions imply spatial alignment.</p>
+<h3>Native desktop boundary</h3>
+<p>Studio sends commands to a single Editor worker. A generation number invalidates superseded previews. Prepare constructs display buffers, histogram, history, dirty state and correspondence before the session swaps revisions. The GUI polls completion with acquire ordering and installs the committed frame before projecting it. It never replays a committed operation to recover a failed notification. Undo is one revision.</p>
+<p>Pixel Inspector and Forge Lab borrow full-resolution pixels only on this serial worker. The original lookup is requested only when the prepared revision is aligned. A Lab navigation response is guarded by QPointer when its dialog closes. The two fixed-size traces and the chosen pixel cross the worker boundary. Read <a href="#learning">the calculations</a>.</p>
+<p>Folder import runs on an independent worker, without decoding image data. An import over the remaining capacity is rejected as a unit. Batch Studio freezes configuration for each run, polls the worker and joins before reading its report. Cancellation is latched between entries. A successful publication survives failed progress delivery. All widgets and thumbnail pixmaps stay on the GUI thread. See <a href="#limitations">limits</a> for the codec and resource boundaries.</p>
+</article><article id="learning"><p class="eyebrow"><i></i>docs/LAB-R1.md</p><h2>Forge Lab · tracing a pixel</h2>
+<p>Open the bundled landscape and press Ctrl+L. Enter X 269 and Y 44, then choose <strong>Study pixel</strong>. The three thumbnails separate the display channels. The coordinate, swatch and neighbourhood come from the committed native image at full resolution. The grid uses RGB triples. The amber outline marks the selected pixel. Change the operator to recompute the display from the two native traces returned for that coordinate.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Forge Lab example table"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Sharpen</th>
+<th>Edges</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Above</td>
+<td>0, −1, 0</td>
+<td>0, −1, 0</td>
+</tr>
+<tr>
+<td>Centre</td>
+<td>−1, 5, −1</td>
+<td>−1, 4, −1</td>
+</tr>
+<tr>
+<td>Below</td>
+<td>0, −1, 0</td>
+<td>0, −1, 0</td>
+</tr>
+</tbody></table></div>
+<p>For a channel, multiply the centre by 5 for sharpening or 4 for edges. Subtract the west, east, north and south neighbours. The diagonal weights are zero. Outside the image, clamp each coordinate to its nearest border pixel. On a constant region the edge result is zero and sharpening preserves the original colour.</p>
+<p>For the landscape sample at (269,44), the red edge sum is 4 × 84 − 84 − 84 − 83 − 255 = −170. The edge operator takes the absolute value, so red becomes 170. Sharpening retains the sign before clamping. Each result is limited to 0…255. There is no fractional intermediate and no rounding step. The native edge result at this point is RGB (170,93,8). This example assumes the unedited bundled image.</p>
+<p>A single trace requires O(1) time and space. The full spatial operation is O(width × height) and needs a destination image. Inspecting a different pixel queues two fixed-size traces against the current editor session. The viewer does not duplicate the full image. See src/PixelAnalysis.cpp and src/SpatialOperator.hpp. The regression in tests/refinement.cpp checks centre and border coordinates against the actual filters.</p>
+</article><article id="filters"><p class="eyebrow"><i></i>docs/FILTERS.md</p><h2>Filter mathematics</h2>
+<p>Coordinates start at the top left. Width is W and height is H. C denotes one RGB channel, and L = (299R + 587G + 114B) / 1000. Assignments clamp to 0–255. Fractional color-matrix results round to the nearest integer. Averages in gray, blur and pixelate use integer division.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Filter mathematics table"><table>
+<thead>
+<tr>
+<th>Filter</th>
+<th>Computation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>gray</code>, <code>invert</code></td>
+<td>Set all channels to floor((R+G+B)/3), or replace each C with 255−C.</td>
+</tr>
+<tr>
+<td><code>brightness=n</code></td>
+<td>Add n to each C. Range −255 to 255.</td>
+</tr>
+<tr>
+<td><code>contrast=p</code>, <code>saturation=p</code></td>
+<td>Use f=p/100 in 0–3. Contrast uses 128+f(C−128). Saturation uses L+f(C−L).</td>
+</tr>
+<tr>
+<td><code>sepia</code></td>
+<td>Multiply (R,G,B) by matrix rows (393,769,189), (349,686,168), (272,534,131), then divide each result by 1000.</td>
+</tr>
+<tr>
+<td><code>threshold=t</code></td>
+<td>Set all channels to 255 if L ≥ t, otherwise 0. Range 0–255.</td>
+</tr>
+<tr>
+<td><code>blur=r</code></td>
+<td>Mean of the in-bounds pixels in a square of side 2r+1. Sliding column and row sums give linear work in image size. Radius 0–50 in the interface.</td>
+</tr>
+<tr>
+<td><code>sharpen</code>, <code>edges</code></td>
+<td>For each channel compute D=4C−left−right−up−down. Sharpen returns C+D, edges returns abs(D). Border samples repeat the closest pixel.</td>
+</tr>
+<tr>
+<td><code>pixelate=n</code></td>
+<td>Replace each n×n block with its mean. Partial blocks use their actual area. Range 1–256.</td>
+</tr>
+<tr>
+<td><code>rotate=a</code></td>
+<td>Source (x,y) maps clockwise to (H−1−y,x) at 90°, (W−1−x,H−1−y) at 180°, or (y,W−1−x) at 270°. Quarter turns swap dimensions.</td>
+</tr>
+<tr>
+<td><code>flip-h</code>, <code>flip-v</code></td>
+<td>Map (x,y) to (W−1−x,y) or (x,H−1−y).</td>
+</tr>
+<tr>
+<td><code>resize=w,h</code>, <code>fit=w,h</code></td>
+<td>Destination (x,y) samples (floor(xW/w),floor(yH/h)). Fit first scales both dimensions by min(1,w/W,h/H), rounds, and keeps each at least 1. Resize can stretch.</td>
+</tr>
+<tr>
+<td><code>crop=x,y,w,h</code></td>
+<td>Copy a w×h rectangle whose upper-left source coordinate is (x,y). The entire rectangle must be inside the current image.</td>
+</tr>
+</tbody></table></div>
+</article><article id="pixels"><p class="eyebrow"><i></i>docs/LEARNING_GUIDE.md</p><h2>Learn PixelForge by tracing a pixel</h2>
+<p>Start with the first pixel of <code>samples/test_card.ppm</code>. Its RGB values are (0,255,0). Applying <code>gray</code> makes it (85,85,85). Applying <code>invert</code> next makes it (170,170,170). You can trace those six numbers through the application without knowing how PNG compression works.</p>
+<h3>1. A pixel is a value</h3>
+<p>Read <code>src/Pixel.hpp</code> and <code>src/Pixel.cpp</code>. A <strong>class</strong> defines the data and operations for a type. An <strong>object</strong> is one instance. A constructor establishes the object&#39;s initial state. The default constructor gives black. The three-argument constructor and setters clamp each incoming integer before storing it in an unsigned byte.</p>
+<pre tabindex="0"><code class="language-cpp">Pixel leaf(0, 255, 0);
+Pixel copy = leaf;
+copy.setRed(300);                  // copy becomes (255,255,0)
+int originalRed = leaf.getRed();   // 0
+</code></pre>
+<p>The getters return integers so that arithmetic happens at a wider range than one byte. If you added 20 directly in an unsigned byte holding 250, it could wrap. Computing in an integer and clamping before storage gives 255.</p>
+<h3>2. An image owns its pixels</h3>
+<p>Read <code>src/Image.hpp</code>. The empty constructor creates the initially unloaded state. The dimensional constructor validates limits before allocating a <code>std::vector&lt;Pixel&gt;</code>. A vector owns a sequence and releases its storage when it goes out of scope. Each row follows the previous row in memory. In a 3×2 image, (2,1) has index 1×3+2=5. The final valid index is 5.</p>
+<pre tabindex="0"><code class="language-cpp">Image original(3, 2);
+original.setPixel(2, 1, Pixel(12, 34, 56));
+Image edited = original;                 // independent vector storage
+Pixel&amp; livePixel = edited.getPixel(2, 1);
+livePixel.setBlue(220);                  // changes edited
+const Pixel&amp; observed = original.getPixel(2, 1);  // read-only access
+</code></pre>
+<p>A reference aliases an existing object. Passing an <code>Image&amp;</code> lets a filter modify the caller&#39;s image. A <code>const Image&amp;</code> avoids copying while allowing only read operations. Coordinates outside the image throw <code>std::out_of_range</code>. A reference into the pixel vector is valid only while the same storage is alive. A rotation can replace that storage.</p>
+<h3>3. Follow a virtual call</h3>
+<p>Read <code>Filter.hpp</code>, <code>InvertFilter.cpp</code> and <code>FilterPipeline.cpp</code>. A <strong>pure virtual</strong> <code>apply</code> declares what every derived filter must do. Inheritance gives each concrete filter this common interface. An <code>override</code> lets the compiler check the method signature. A virtual destructor allows correct destruction through a base pointer.</p>
+<pre tabindex="0"><code class="language-cpp">FilterPipeline pipeline;
+pipeline.add(std::make_unique&lt;GrayscaleFilter&gt;());
+pipeline.add(std::make_unique&lt;InvertFilter&gt;());
+pipeline.apply(edited);
+</code></pre>
+<p>The pipeline owns a vector of <code>std::unique_ptr&lt;Filter&gt;</code>. Each pointer has one owner. Moving a pointer into the vector transfers ownership. At runtime, <code>filter-&gt;apply(image)</code> dispatches to the actual concrete class. This is polymorphism. The engine can execute any ordered mixture of filters through the same loop. A filter&#39;s <code>apply</code> method is <code>const</code> because its settings stay fixed while the image changes.</p>
+<h3>4. Choose the right pixel-reading strategy</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Learning guide table"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>What to trace</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GrayscaleFilter</code></td>
+<td>Sum the three int channels and divide by three. Green (0,255,0) becomes (85,85,85).</td>
+</tr>
+<tr>
+<td><code>InvertFilter</code>, <code>BrightnessFilter</code></td>
+<td>Complement each channel with 255−C, or add a signed offset. All three results stay within bounds through the pixel setters.</td>
+</tr>
+<tr>
+<td><code>ColorFilter</code></td>
+<td>An enum selects a calculation. Contrast scales distance from 128. Saturation scales distance from weighted luma. Sepia combines three matrix products. Threshold compares luma with a cutoff.</td>
+</tr>
+<tr>
+<td><code>BoxBlurFilter</code></td>
+<td>Read from the source and write a new image. For a row [0,100,200] and radius 1 the result is [50,100,150]. At x=0 only two pixels are valid. Running sums subtract pixels leaving the window and add pixels entering it.</td>
+</tr>
+<tr>
+<td><code>SpatialFilter</code></td>
+<td>Sharpen and edges share a four-neighbor Laplacian. A zero Laplacian leaves a flat field unchanged under sharpen and black under edges. Pixelate computes a mean for each block.</td>
+</tr>
+<tr>
+<td><code>RotateFilter</code>, <code>FlipFilter</code></td>
+<td>Follow one coordinate to its destination. The top-left pixel of a 3×2 image lands at (1,0) after a clockwise quarter turn.</td>
+</tr>
+<tr>
+<td><code>GeometryFilter</code></td>
+<td>Resize and fit walk the destination and find a source sample for each pixel. Crop adds the rectangle&#39;s origin to each destination coordinate.</td>
+</tr>
+</tbody></table></div>
+<p>A point operation can safely replace the current pixel once it has read the old channels. A convolution must read the original neighborhood for every destination. Try computing [0,100,200] from left to right using the first blurred value as an input to the second calculation. You will see why the separate result image matters. The filter reference gives the full matrices, rounding and border rules for every filter. <a href="#filters">Filter mathematics</a></p>
+<h3>5. Parse, decode, and publish</h3>
+<p>Read <code>Image.cpp</code>, <code>StbImplementation.cpp</code> and <code>Output.cpp</code>. The P3 parser reads small ASCII tokens, skips comments, checks dimensions, then reads exactly three channels per pixel. It constructs a local image and moves that into the caller&#39;s object after validation. A failed load leaves the caller&#39;s image intact.</p>
+<p>PNG and JPEG contain compressed bytes. PixelForge asks stb to inspect the header, checks the image size, and requests three decoded RGB channels. A <code>unique_ptr</code> with the <code>stbi_image_free</code> deleter releases stb&#39;s buffer on every return path. This is <strong>RAII</strong>, tying resource lifetime to object lifetime. The two implementation macros are defined in one translation unit so the linker sees one implementation of each codec.</p>
+<p>A save stages the encoded output in a newly created directory on the same filesystem. The encoder checks stream completion. The publishing code checks size and file type, then commits the completed file using a no-replace operation. Its RAII staging object removes temporary data at scope exit. Batch can retry a filename collision without reusing the occupied name.</p>
+<p><strong>Standard C++</strong> supplies vectors, algorithms such as <code>std::sort</code> and <code>std::clamp</code>, file streams, smart pointers, exceptions, clocks and filesystem paths. <strong>stb</strong> supplies PNG/JPEG codecs. Windows uses the OS call <code>MoveFileExW</code> for the final no-replace rename. Other platforms use a filesystem hard link. Python is used in test and sample scripts.</p>
+<h3>6. Trace the application</h3>
+<ol>
+<li><code>main</code> chooses the interactive menu, CLI edit or CLI batch. The menu reads complete lines. A path with spaces stays a single input.</li>
+<li><code>makeRecipe</code> validates filter tokens and expands a preset into ordered steps. A <code>Recipe</code> holds those step names and a <code>FilterPipeline</code>. A C++ <code>struct</code> defaults to public members. A <code>class</code> defaults to private members.</li>
+<li>Interactive editing keeps an original image and a <code>Revision</code> containing current pixels and history. It applies a requested pipeline to a candidate copy. If the final crop fails, the working image and history still match the last successful edit.</li>
+<li>On success the editor moves the old revision into <code>std::optional&lt;Revision&gt;</code> for one undo. This saves a deep copy when transferring already-owned storage. Reset is also undoable.</li>
+<li>Batch discovers supported files, sorts paths, loads one image at a time, and uses the same recipe for each. <code>BatchResult</code> holds success and failure counts. Per-file exceptions let later files continue.</li>
+<li>The low-level load/save API reports a bool and an error string. Operations such as an invalid crop throw an exception. The console catches errors near the menu that can recover. The CLI reports a nonzero exit status for scripts.</li>
+</ol>
+<p>Start with <code>gray brightness=30</code> on the test card. Draw three columns on paper for original, current and undo. Update the columns after apply, reset and undo. Compare your drawing to the console history and saved P3 text.</p>
+<h3>7. Add a filter independently</h3>
+<p>For an exercise, implement a red-channel extractor that maps (R,G,B) to (R,0,0). Put the declaration in a new header and include it in the implementation.</p>
+<pre tabindex="0"><code class="language-cpp">class RedOnlyFilter : public Filter {
+public:
+    void apply(Image&amp; image) const override;
+};
+
+void RedOnlyFilter::apply(Image&amp; image) const {
+    for (int y = 0; y &lt; image.getHeight(); ++y) {
+        for (int x = 0; x &lt; image.getWidth(); ++x) {
+            Pixel&amp; p = image.getPixel(x, y);
+            p = Pixel(p.getRed(), 0, 0);
+        }
+    }
+}
+</code></pre>
+<p>Include <code>Filter.hpp</code> in the header. Register the implementation file in <code>pixelforge_core</code> in CMakeLists.txt. In Recipe.cpp, map a zero-argument token such as <code>red-only</code> to <code>std::make_unique&lt;RedOnlyFilter&gt;()</code> and list the token in <code>recipeHelp()</code>. Write a test that (40,50,60) becomes (40,0,0) and another that a red-only result can feed <code>invert</code>. Rebuild and run CTest, then use the interactive custom pipeline and CLI on the same fixture and compare your P3 outputs.</p>
+<h3>Progressive exercises</h3>
+<p>For the desktop application, follow one brightness adjustment from <code>Studio::changed</code> through the debounce timer, <code>Editor::preview</code> and the canvas. Then follow <strong>Apply</strong> into <code>EditingSession::apply</code>. The first path draws temporary pixels. The second creates the undo revision and history entry. Compare these two paths using the assertions in <code>tests/studio.cpp</code>.</p>
+<p>For the histogram, inspect <code>src/Histogram.cpp</code>. Predict the three channel totals for a 3-by-2 image with five black pixels and one coloured pixel. Compare each bin with <code>tests/histogram.cpp</code>. <a href="#architecture">Desktop architecture</a></p>
+<ol>
+<li>Predict the exact result of <code>invert brightness=50</code> on (0,255,0). Verify by saving P3 and reading its three integers.</li>
+<li>Use <code>tests/engine.cpp</code> to compare the optimized blur with a direct average on a 5×4 image. Explain what changes at each corner when radius grows from 1 to 2.</li>
+<li>Crop the rightmost column of a 3×2 image, rotate it clockwise, and write down both output coordinates. Test one rectangle that ends exactly at the edge and another that exceeds it by one.</li>
+<li>Build the red-only exercise, then add a recipe using it. Check that a failed second operation preserves the editor&#39;s history and undo state.</li>
+<li>Run the benchmark twice. Explain which measurements include allocating destination pixels and why thumbnail timings depend on the output size.</li>
+</ol>
+</article><article id="exercises"><p class="eyebrow"><i></i>docs/FORGE_LEARNING.md</p><h2>Student learning curriculum — from pixels to a product</h2>
+<p>Use the existing detailed <a href="#pixels">Learning Guide</a> first, then follow this sequence. Each exercise should be written independently and tested with a small synthetic image.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Exercises table"><table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Read</th>
+<th>Practice / verification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Values, constructors, bounds</td>
+<td><code>Pixel.hpp</code>, <code>Pixel.cpp</code>, <code>Image.hpp</code>, <code>Image.cpp</code></td>
+<td>Build a 2×2 image; verify clamping and out-of-range exceptions.</td>
+</tr>
+<tr>
+<td>2. Inheritance and runtime polymorphism</td>
+<td><code>Filter.hpp</code>, <code>FilterPipeline.cpp</code>, <code>GrayscaleFilter.cpp</code>, <code>InvertFilter.cpp</code>, <code>BrightnessFilter.cpp</code></td>
+<td>Implement a local experimental channel swap through the abstract interface; test it without changing the accepted filters.</td>
+</tr>
+<tr>
+<td>3. Colour arithmetic</td>
+<td><code>ColorFilter.cpp</code>, <a href="#filters">filter mathematics</a></td>
+<td>Calculate grayscale average, contrast pivot, luma threshold, saturation and sepia by hand. Compare tiny P3 outputs.</td>
+</tr>
+<tr>
+<td>4. Neighbourhoods and optimization</td>
+<td><code>SpatialFilter.cpp</code>, <code>SpatialOperator.hpp</code>, <code>BoxBlurFilter.cpp</code>, <code>PixelAnalysis.cpp</code></td>
+<td>Compute sharpen/edge values at center and corner; compare <code>inspect</code>; implement a naive box mean test oracle to compare running sums.</td>
+</tr>
+<tr>
+<td>5. Coordinates and complexity</td>
+<td><code>RotateFilter.cpp</code>, <code>FlipFilter.cpp</code>, <code>GeometryFilter.cpp</code></td>
+<td>Map a 3×2 labelled image through all rotations, flips, nearest-neighbour resize, fit and crop. Show why 180° rotation invalidates a coordinate overlay.</td>
+</tr>
+<tr>
+<td>6. STL, ownership, RAII and exceptions</td>
+<td><code>Image.cpp</code>, <code>Output.cpp</code>, <code>FilterPipeline.hpp</code>, <code>EditingSession.cpp</code></td>
+<td>Trace vector allocation, unique_ptr ownership, moves and no-replace staging. Inject a preparation exception; verify undo, dirty flag and pixels.</td>
+</tr>
+<tr>
+<td>7. Data-only persistence and queue</td>
+<td><code>RecipeDocument.cpp</code>, <code>Recipe.cpp</code>, <code>BatchQueue.cpp</code>, <code>Batch.cpp</code></td>
+<td>Save/reorder a recipe, reject an unknown version, cancel after first publication, check existing files remain unchanged.</td>
+</tr>
+<tr>
+<td>8. Native Qt and threading</td>
+<td><code>gui/Studio.cpp</code>, <code>gui/Editor.cpp</code>, <code>gui/Canvas.cpp</code></td>
+<td>Draw a sequence diagram of debounce, serial worker, release/acquire completion and GUI-thread update. Explain stale results; check the sequence against the Qt lifecycle tests.</td>
+</tr>
+<tr>
+<td>9. Regression, benchmarks, CMake/linking</td>
+<td><code>CMakeLists.txt</code>, <code>tests/filter_matrix.py</code>, <code>tests/transactions.cpp</code>, <code>tests/forge_core.cpp</code>, <code>tests/forge_r1.cpp</code>, <code>benchmarks/benchmark.cpp</code></td>
+<td>Run ctest, separate an arithmetic oracle from the implementation, compare actual medians with identical workloads.</td>
+</tr>
+<tr>
+<td>10. Release engineering</td>
+<td><code>CMakeLists.txt</code>, <code>BUILD.md</code>, <code>docs/VERIFICATION.md</code></td>
+<td>Compare suite inventory with test results. Explain which checks need a display and why the candidate still has platform limitations.</td>
+</tr>
+</tbody></table></div>
+<p>Pointwise operations take O(W×H) time and constant extra pixel storage; geometry may allocate destination-sized storage. The running-sum blur uses O(W×H) time plus O(W) sums and a result image. Pixelation visits each source and result pixel, including clipped boundary blocks. Sharpen and edges use constant-size neighbourhoods but allocate result images. A recipe&#39;s total processing time is the sum over its steps, whose dimensions may change. Exact pixel inspection and the nine-sample trace take constant work independent of full image size. For image decoding/encoding, codec memory and runtime also depend on compressed content.</p>
+<h3>Practical exercises</h3>
+<ol>
+<li>Open the <a href="#learning">Lab exercise</a> and verify the red channel by hand. Move to (0,0). Identify the neighbour positions that reuse the centre coordinate because of clamping.</li>
+<li>Invert an image and calculate the signed RGB differences in Inspect. Rotate 180 degrees and explain why equal dimensions alone cannot justify comparing coordinates.</li>
+<li>Create, disable and reorder steps in Forge Recipes. Save twice under distinct names and compare the bytes. Apply once and undo once.</li>
+<li>Compare Release and instrumented memory observations against the queue limits. Separate the working set, allocator reservations and sanitizer overhead. State which evidence would be needed before claiming a leak.</li>
+<li>Inspect the CTest registrations in CMakeLists.txt and gui/CMakeLists.txt. Explain how a registered suite differs from a passed suite and why setup, cleanup and a skipped display test do not establish coverage of an interaction.</li>
+</ol>
+</article><article id="verification"><p class="eyebrow"><i></i>docs/VERIFICATION.md</p><h2>Engineering verification</h2>
+<p>The feature-frozen development candidate passed private engineering review within the tested scope. The results below apply to the unchanged application and test files. The website has its own browser review.</p>
+<h3>Independent execution</h3>
+<p>The supervisor restored Git history, verified source parity and completed a fresh GCC 14.2 C++17 native Release build. All 45 compilation steps completed without warnings. All 12 native CTest suites passed, including 214 whole-image comparisons and 2,165 transaction and targeted checks. The latter total comprises 27 transaction checks, 2,111 targeted checks and 27 queue checks.</p>
+<h3>Reviewed desktop evidence</h3>
+<p>Developer runs on Ubuntu covered Release, Debug and combined AddressSanitizer and UndefinedBehaviorSanitizer. Each build passed 12 CLI suites and 15 desktop suites. The desktop total includes the 12 native suites. Qt ran 29 distinct offscreen methods plus one separately displayed Release workflow on Xvfb. Repeated builds, setup, cleanup and skips add no methods. The standalone Linux application opened an image and exited successfully.</p>
+<p>Windows UCRT64 passed the Release and Debug suites under short temporary paths. Link checks and path handling have <a href="#limitations">documented limits</a>.</p>
+<h3>Resource and lifetime checks</h3>
+<ul>
+<li>Each memory configuration repeated 30 open, preview, apply, undo, export, reset, replacement and shutdown cycles. Normal ASan and UBSan peaked at 641,368 KiB. Reducing quarantine for diagnosis yielded 212,980 KiB. Live allocation totals ended near 12 MB in both runs. No sanitizer finding was reported. Qt caching and allocator retention contributed to the observed growth. Longer sessions remain unqualified.</li>
+<li>Each of the Release and standard sanitizer runs completed 25 lifecycle cycles covering cancellation, queue publication, recipe persistence, Lab sampling, workspace changes and shutdown.</li>
+<li>A synthetic 6,000 × 4,000 image completed the Linux Release workflow, including blur, sharpen, Undo, inspection and PNG export. Process peak RSS was 404,484 KiB. Both maximum-length single-pixel strips loaded and oversized inputs were rejected.</li>
+</ul>
+</article><article id="limitations"><p class="eyebrow"><i></i>docs/LIMITATIONS.md</p><h2>Known limitations</h2>
+<ul>
+<li><strong>Development status.</strong> Private engineering acceptance covers the tested candidate. There is no stable release, portable binary, signed installer or verified clean-machine deployment. First-party licensing and the provisional B1 Diagonal Registration identity await owner decisions.</li>
+<li><strong>Windows.</strong> A 303-character ordinary path failed and the first refinement run timed out. Use short source, input, output and temporary directories. Windows offscreen testing skipped three restricted link fixtures and omitted the Linux-only alias checks. Real native dialogs, GPU and physical display behaviour, screen readers and owner review remain outstanding.</li>
+<li><strong>Images.</strong> Input and output use 8-bit RGB. Supported formats are PNG, JPEG and ASCII P3 PPM with maximum value 255. JPEG quality 90 is lossy. Alpha, metadata, ICC profiles and EXIF orientation are discarded. Resizing uses nearest neighbour. There is no OCR.</li>
+<li><strong>Resources.</strong> The limit is 24 million pixels and 32,768 pixels per side. Several image revisions and codec buffers may coexist. A side check in stb can report an oversized image as damaged. The dimension checks do not bound all decoder allocations or guarantee recovery from malformed streams, memory exhaustion or sudden interruption.</li>
+<li><strong>Editing.</strong> One undo revision is retained. Inspect reads committed full-resolution pixels. Original-coordinate comparisons require alignment. A file may change externally after queue eligibility checks. Cancellation acts at file boundaries and the current output may still complete.</li>
+<li><strong>Distribution.</strong> The source requires a compatible Qt installation for the desktop. A distributor needs to review the actual modules, plugins, corresponding source and licence conditions before bundling any Qt binaries. No first-party licence is implied by the third-party notices.</li>
+</ul>
+</article><article id="credits"><p class="eyebrow"><i></i>THIRD_PARTY_LICENSES.md</p><h2>Third-Party Libraries</h2>
+<p>The optional desktop executable dynamically links Qt Core, Gui and Widgets. The GUI regression executable also links Qt Test. The source archive includes project code, test data and project screenshots. Install Qt separately using the matching development kit. <a href="#limitations">Desktop dependencies and distribution boundaries</a></p>
+<h3>stb_image.h and stb_image_write.h</h3>
+<p>PixelForge uses these lightweight public-header libraries for PNG/JPEG decoding
+and PNG/JPEG encoding:</p>
+<ul>
+<li><code>third_party/stb/stb_image.h</code></li>
+<li><code>third_party/stb/stb_image_write.h</code></li>
+<li>Project: <a href="https://github.com/nothings/stb">https://github.com/nothings/stb</a></li>
+<li>Authors: Sean Barrett and stb contributors</li>
+<li>Version downloaded: stb_image v2.34, stb_image_write v1.19</li>
+</ul>
+<p>Both headers state a public-domain license. Their license text also provides
+an MIT license alternative. The full license terms are included in the
+downloaded header files, especially near the end of each file.</p>
+<p>The alternative MIT terms are:</p>
+<pre tabindex="0"><code class="language-text">Copyright (c) 2017 Sean Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</code></pre>
+<p>PixelForge implements its filters, geometric transformations, presets and
+pipeline in C++. stb provides compressed image input/output.</p>
+<h3>Website typeface</h3>
+<p>Inter Latin Variable, Copyright 2016 The Inter Project Authors, from @fontsource-variable/inter 5.3.2. The unmodified weight-axis Latin font is supplied under the <a href="media/Inter-OFL.txt">SIL Open Font License 1.1</a>. It is served locally by the website and is independent of the desktop application.</p>
+</article></div></main><footer><div class="wrap"><a href="index.html">← PixelForge Studio</a><a href="#main">Back to contents ↑</a></div></footer></body></html>
